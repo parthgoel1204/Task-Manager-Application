@@ -3,8 +3,8 @@
 A full-stack modern task management application built with Node.js, Express, PostgreSQL, and React (Vite).
 
 ## Live Demo
-- Frontend: _coming soon_
-- Backend API: _coming soon_
+- Frontend: https://task-manager-application-seven-indol.vercel.app/
+- Backend API: https://task-manager-application-8h98.onrender.com
 
 ## Features
 - **CRUD Operations**: Add, Edit Status, View, and Delete tasks.
