@@ -4,6 +4,8 @@ require('dotenv').config();
 const pool = new Pool({
     connectionString: process.env.DB_URL,
     ssl: process.env.DB_URL && process.env.DB_URL.includes('neon.tech') ? { rejectUnauthorized: false } : false,
+    connectionTimeoutMillis: 30_000,
+    maxRetries: 3,
 });
 
 pool.on('error', (err, client) => {

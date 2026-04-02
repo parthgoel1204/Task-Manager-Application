@@ -2,10 +2,14 @@
 
 A full-stack modern task management application built with Node.js, Express, PostgreSQL, and React (Vite).
 
+## Live Demo
+- Frontend: _coming soon_
+- Backend API: _coming soon_
+
 ## Features
 - **CRUD Operations**: Add, Edit Status, View, and Delete tasks.
 - **Filtering**: View tasks filtered by status.
-- **Glassmorphism UI**: Beautiful, responsive, and vibrant UI design out of the box without external UI libraries.
+- **Modern UI**: Clean, minimal interface built with Tailwind CSS, supporting light and dark mode with smooth transitions.
 - **Optimistic UI Updates**: Instant status changes on the frontend.
 - **PostgreSQL Database**: Robust data store utilizing a connection pool.
 
@@ -76,6 +80,7 @@ The App will build and run with hot-module reloading on `http://localhost:5173`.
 ## Assumptions & Trade-offs
 - **Authentication**: No user authentication or active token management currently implemented. The `users` table exists in the schema to outline future capabilities.
 - **Migrations**: We omitted complex database migration libraries (Prisma, Knex) to keep the repository lightweight resulting in a setup-defined `schema.sql`.
+- **Pagination**: Basic `?page` and `?limit` query params are supported on the backend but not wired to the frontend UI.
 
 ## Deployment Guide
 
