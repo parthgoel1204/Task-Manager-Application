@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Plus } from 'lucide-react';
 import * as api from './api/tasks';
 import Navbar from './components/Navbar';
 import TaskList from './components/TaskList';
@@ -6,14 +7,12 @@ import TaskForm from './components/TaskForm';
 import ToastContainer, { useToast } from './components/Toast';
 import './index.css';
 
-// Initialise dark mode before first render (no flash)
+// ─── Theme init (before first render so no flash) ─────────────────────────────
 (function initTheme() {
   const saved = localStorage.getItem('theme');
   const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-  document.documentElement.setAttribute(
-    'data-theme',
-    saved || (prefersDark ? 'dark' : 'light')
-  );
+  const theme = saved || (prefersDark ? 'dark' : 'light');
+  document.documentElement.classList.toggle('dark', theme === 'dark');
 })();
 
 const FILTERS = [
@@ -30,12 +29,7 @@ function App() {
   const [formOpen, setFormOpen] = useState(false);
   const { toasts, addToast } = useToast();
 
-  // Rerender navbar icon when theme changes
-  const [, rerender] = useState(0);
-
-  useEffect(() => {
-    fetchTasks();
-  }, [statusFilter]);
+  useEffect(() => { fetchTasks(); }, [statusFilter]);
 
   const fetchTasks = async () => {
     setLoading(true);
@@ -62,16 +56,14 @@ function App() {
 
   const handleStatusChange = async (id, newStatus) => {
     const prev = [...tasks];
-    // Optimistic update
     setTasks((t) => t.map((tk) => (tk.id === id ? { ...tk, status: newStatus } : tk)));
     try {
       await api.updateTask(id, { status: newStatus });
-      // If filtered, remove from view if status no longer matches
       if (statusFilter && statusFilter !== newStatus) {
         setTasks((t) => t.filter((tk) => tk.id !== id));
       }
     } catch {
-      setTasks(prev); // revert
+      setTasks(prev);
       addToast('Failed to update status.', 'error');
     }
   };
@@ -85,61 +77,77 @@ function App() {
     }
   };
 
-  // Meta counts
   const dueSoon = tasks.filter((t) => {
     if (!t.due_date || t.status === 'DONE') return false;
     const diff = new Date(t.due_date) - new Date();
     return diff > 0 && diff < 48 * 60 * 60 * 1000;
   }).length;
 
-  const openForm = () => setFormOpen(true);
-
   return (
     <>
-      <Navbar onOpenForm={openForm} />
+      <Navbar />
 
-      <main className="main-content">
-        <header className="page-header">
-          <h1 className="page-title">My Tasks</h1>
-          <p className="page-subtitle">
+      <main className="max-w-[760px] mx-auto px-8 pb-20 pt-8 max-sm:px-5 max-sm:pt-5">
+        {/* Page header */}
+        <header className="mb-7">
+          <h1
+            style={{ fontFamily: "'DM Serif Display', Georgia, serif" }}
+            className="text-[2.25rem] max-sm:text-[1.75rem] font-normal tracking-tight text-[#1A1A18] dark:text-[#F0EFE9] leading-tight"
+          >
+            My Tasks
+          </h1>
+          <p className="text-sm text-[#6B6A65] dark:text-[#8A8A84] mt-1">
             {tasks.length} task{tasks.length !== 1 ? 's' : ''}
             {dueSoon > 0 ? ` · ${dueSoon} due soon` : ''}
           </p>
         </header>
 
-        <div className="toolbar">
-          <div className="filter-tabs" role="tablist">
+        {/* Toolbar: filters + new task button */}
+        <div className="flex items-center justify-between gap-4 mb-6 flex-wrap">
+          {/* Filter pill tabs */}
+          <div className="flex gap-1 bg-white dark:bg-[#1A1A18] border border-[#E8E6E1] dark:border-[#2E2E2C] rounded-full px-1 py-1 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
             {FILTERS.map((f) => (
               <button
                 key={f.value}
-                role="tab"
-                aria-selected={statusFilter === f.value}
-                className={`filter-tab${statusFilter === f.value ? ' active' : ''}`}
                 onClick={() => setStatusFilter(f.value)}
+                className={`text-[0.8rem] font-medium px-3.5 py-1.5 rounded-full whitespace-nowrap transition-all duration-150 ${statusFilter === f.value
+                  ? 'bg-[#2563EB] dark:bg-[#3B82F6] text-white'
+                  : 'text-[#6B6A65] dark:text-[#8A8A84] hover:text-[#1A1A18] dark:hover:text-[#F0EFE9] hover:bg-[#E8E6E1]/60 dark:hover:bg-[#2E2E2C]/60'
+                  }`}
               >
                 {f.label}
               </button>
             ))}
           </div>
-          <button className="btn-new-task" onClick={openForm}>
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
-              <line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" />
-            </svg>
+
+          {/* New task button (desktop) */}
+          <button
+            onClick={() => setFormOpen(true)}
+            className="btn-new-task-desktop inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-[#2563EB] dark:bg-[#3B82F6] hover:bg-[#1D4ED8] dark:hover:bg-[#60A5FA] rounded-lg active:scale-[0.97] transition-all whitespace-nowrap"
+          >
+            <Plus size={13} />
             New Task
           </button>
         </div>
 
+        {/* Task list */}
         <TaskList
           tasks={tasks}
           loading={loading}
           onStatusChange={handleStatusChange}
           onDelete={handleDelete}
-          onOpenForm={openForm}
+          onOpenForm={() => setFormOpen(true)}
         />
       </main>
 
-      {/* FAB for mobile */}
-      <button className="fab" onClick={openForm} aria-label="New task">＋</button>
+      {/* FAB (mobile only) */}
+      <button
+        onClick={() => setFormOpen(true)}
+        aria-label="New task"
+        className="fab-mobile hidden fixed bottom-6 right-6 z-[90] w-14 h-14 rounded-full bg-[#2563EB] dark:bg-[#3B82F6] text-white shadow-[0_4px_16px_rgba(37,99,235,0.5)] flex items-center justify-center text-2xl hover:bg-[#1D4ED8] hover:scale-105 active:scale-95 transition-all"
+      >
+        <Plus size={22} />
+      </button>
 
       <TaskForm
         isOpen={formOpen}

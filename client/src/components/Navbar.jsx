@@ -1,31 +1,52 @@
-function Navbar({ onOpenForm }) {
+import { Sun, Moon } from 'lucide-react';
+import { useState, useEffect } from 'react';
+
+function Navbar() {
+    const [isDark, setIsDark] = useState(false);
+
+    useEffect(() => {
+        setIsDark(document.documentElement.classList.contains('dark'));
+    }, []);
+
     const toggleTheme = () => {
-        const html = document.documentElement;
-        const current = html.getAttribute('data-theme');
-        html.setAttribute('data-theme', current === 'dark' ? 'light' : 'dark');
-        localStorage.setItem('theme', current === 'dark' ? 'light' : 'dark');
+        // Flash overlay
+        document.body.classList.add('theme-flash');
+        setTimeout(() => document.body.classList.remove('theme-flash'), 300);
+
+        const nowDark = document.documentElement.classList.toggle('dark');
+        localStorage.setItem('theme', nowDark ? 'dark' : 'light');
+        setIsDark(nowDark);
     };
 
-    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-
     return (
-        <nav className="navbar">
-            <div className="navbar-inner">
-                <span className="navbar-logo">Task Manager</span>
-                <button className="theme-toggle" onClick={toggleTheme} aria-label="Toggle theme">
-                    {isDark ? (
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                            <circle cx="12" cy="12" r="5" />
-                            <line x1="12" y1="1" x2="12" y2="3" /><line x1="12" y1="21" x2="12" y2="23" />
-                            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" /><line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
-                            <line x1="1" y1="12" x2="3" y2="12" /><line x1="21" y1="12" x2="23" y2="12" />
-                            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" /><line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
-                        </svg>
-                    ) : (
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-                        </svg>
-                    )}
+        <nav className="sticky top-0 z-50 h-16 border-b border-[#E8E6E1] dark:border-[#2E2E2C] bg-[#F8F7F4]/85 dark:bg-[#0F0F0E]/85 backdrop-blur-md transition-colors duration-200">
+            <div className="flex items-center justify-between w-full max-w-[760px] mx-auto h-full px-8">
+                {/* App Title — Instrument Serif */}
+                <span
+                    style={{ fontFamily: "'DM Serif Display', Georgia, serif" }}
+                    className="text-2xl tracking-tight text-[#1A1A18] dark:text-[#F0EFE9] select-none"
+                >
+                    Task Manager
+                </span>
+
+                {/* Theme toggle */}
+                <button
+                    onClick={toggleTheme}
+                    aria-label="Toggle theme"
+                    className="
+            p-2 rounded-full
+            bg-[#E8E6E1] dark:bg-[#2E2E2C]
+            text-[#1A1A18] dark:text-[#F0EFE9]
+            border border-[#E8E6E1] dark:border-[#2E2E2C]
+            transition-all duration-300 ease-in-out
+            hover:scale-110 active:scale-95
+          "
+                >
+                    <div
+                        className={`transition-transform duration-500 ease-in-out ${isDark ? '-rotate-180' : 'rotate-0'}`}
+                    >
+                        {isDark ? <Sun size={16} /> : <Moon size={16} />}
+                    </div>
                 </button>
             </div>
         </nav>
